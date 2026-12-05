@@ -1,29 +1,22 @@
-# 3-Minute Client Pitch (plain English, for a non-technical manager)
+# 3-minute explanation (with the technical approach)
 
-Speak slowly. About 3 minutes. Show the screen only where it says [SHOW].
 
-## 1. The problem (30 seconds)
-"Vanguard MedLogix manages more than 40 hospital supply contracts. When a delivery is late, the vendor's payment should be reduced by 5 percent. Today this is tracked by hand in spreadsheets and emails. That causes mistakes, arguments with hospitals about bills, and about 15 percent of revenue is lost. The Operations Head cannot easily say who owes what."
 
-## 2. What my tool does (60 seconds)
-"My tool does four things.
-First, it reads the delivery file: when each delivery was promised and when it really arrived. [SHOW: load sample-data/deliveries_day1.csv]
-Second, it decides automatically if a delivery was late. If it was, it takes 5 percent off that delivery's payment. Even one minute late counts, and a delivery that arrives exactly on time is fine.
-Third, it prepares a payout statement for each vendor: total payment, penalty, and the final amount to pay. [SHOW: option 4]
-Fourth, it keeps a record of every decision, so if a vendor or hospital questions a number, we can show exactly how it was calculated. [SHOW: option 8]
-Everything is saved, so closing the program loses nothing."
+Vanguard MedLogix runs more than 40 hospital supply contracts. When a delivery is late, the vendor's payment should be cut by 5 percent, but today this is tracked in spreadsheets and emails. That causes mistakes, billing disputes with hospitals, and about 15 percent of revenue is lost.
 
-## 3. Edge cases, the part that protects the business (60 seconds)
-"Real files are messy, so I made sure the tool does not crash or guess.
-If the same delivery appears twice, even in a different file or with a different letter case, it is counted only once. If the second copy has different numbers, it is flagged so someone can check, and the original is kept. Loading the same file twice never pays a vendor twice. [SHOW: load day1 again, 0 accepted]
-If a delivery has no time, a negative payment, a payment that is not a number, or a wrong date, it is not used for payment. It is put on a rejected list with a clear reason, and the other good rows continue. [SHOW: option 9]
-Once the data is corrected, it can be loaded again."
 
-## 4. Business value and next steps (30 seconds)
-"This gives the Operations Head one clear report, fewer billing disputes, and no penalty is missed. I made two assumptions that I would like you to confirm: that the promised time has no grace period, and that the penalty is 5 percent of that delivery's payment, once per delivery. Next steps would be a database for larger volumes, and a report per hospital contract."
 
-## Questions the manager may ask
-- **What if a delivery is only a few minutes late?** It is late by the rule. If you want a grace period, it is one number to change.
-- **Can you prove a number?** Yes, the audit trail shows the promised time, actual time, payment, penalty and net for every delivery.
-- **What if the file is wrong?** Bad rows are rejected with a reason and good rows are still processed.
-- **Will it handle more data?** It works for hundreds of deliveries a day. At ten times that, I would move to a database.
+My solution is a tool for the Operations team. It reads the delivery file, compares the promised and actual delivery times, and automatically applies a flat 5 percent penalty to any late delivery. It then prepares a payout statement for each vendor showing total payment, penalty and the final amount to pay. Every decision is recorded in an audit trail, and everything is saved, so nothing is lost when the program closes.
+
+
+
+Technically, I built it in core Java with no extra libraries. Data is stored in CSV files, because the client already sends CSV, Excel can open it, and it needs no database setup. I used exact decimal numbers for money, so a penalty on 999.99 is exactly 50.00. The code is split by job: one class checks each row, one class holds the penalty rule, one class saves files, and the menu only asks them. If the client changes the rule, I change one place. I also wrote automatic tests and built it in small Git commits.
+
+
+
+Real data is messy, so I protected the edge cases. A duplicate delivery ID is counted only once, even if the same file is loaded twice. Rows with a missing time, a negative payment or a wrong format are rejected with a clear reason, and the good rows continue.
+
+
+
+The result is one clear report, fewer disputes, and no missed penalties. I made two assumptions that I would like you to confirm: no grace period, and one penalty per delivery. At ten times the data, I would move to a database. Let me show it live.
+
